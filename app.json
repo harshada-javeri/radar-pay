@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "RadarPay",
+    "slug": "radarpay",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "radarpay",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "backgroundColor": "#0B1120",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "us.runn.radarpay"
+    },
+    "android": {
+      "package": "us.runn.radarpay"
+    },
+    "web": {
+      "bundler": "metro",
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

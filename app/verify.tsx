@@ -1,0 +1,26 @@
+import { View, Text } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { Card } from "@/components/Card";
+
+export default function VerifyScreen() {
+  return (
+    <SafeAreaView className="flex-1 bg-background" edges={["bottom"]}>
+      <View className="flex-1 px-6 pt-6">
+        <Card>
+          <Text className="text-xl font-semibold text-textPrimary">
+            Verify QR
+          </Text>
+          <Text className="mt-2 text-sm text-textSecondary">
+            This is a placeholder. QR scanning and signature verification will
+            be implemented here.
+          </Text>
+        </Card>
+
+        <View className="flex-1 items-center justify-center">
+          <Text className="text-textSecondary">🔍 Coming soon</Text>
+        </View>
+      </View>
+    </SafeAreaView>
+  );
+}
