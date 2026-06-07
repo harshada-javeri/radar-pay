@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Button } from "@/components/Button";
 import { Card } from "@/components/Card";
 import { generateQRHash } from "@/lib/hash";
-import { useAppStore } from "@/store/useAppStore";
+import { useAppStore, type QRRecord } from "@/store/useAppStore";
 
 interface RegisteredResult {
   merchantName: string;
@@ -21,12 +21,14 @@ interface RegisteredResult {
 
 export default function RegisterScreen() {
   const registerQR = useAppStore((s) => s.registerQR);
+  const verifyQR = useAppStore((s) => s.verifyQR);
 
   const [merchantName, setMerchantName] = useState("");
   const [qrContent, setQrContent] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<RegisteredResult | null>(null);
+  const [existing, setExisting] = useState<QRRecord | null>(null);
 
   const handleRegister = async () => {
     const name = merchantName.trim();
@@ -40,6 +42,7 @@ export default function RegisterScreen() {
 
     setError(null);
     setResult(null);
+    setExisting(null);
     setLoading(true);
 
     try {
@@ -49,10 +52,17 @@ export default function RegisterScreen() {
       // 2. Generate the deterministic fingerprint.
       const hash = generateQRHash(content);
 
-      // 3. Persist it in the local registry.
+      // 3. Bail out early if this QR is already registered.
+      const alreadyRegistered = verifyQR(hash);
+      if (alreadyRegistered) {
+        setExisting(alreadyRegistered);
+        return;
+      }
+
+      // 4. Persist it in the local registry.
       registerQR(hash, name);
 
-      // 4. Show the success card and clear the form.
+      // 5. Show the success card and clear the form.
       setResult({ merchantName: name, hash });
       setMerchantName("");
       setQrContent("");
@@ -163,6 +173,33 @@ export default function RegisterScreen() {
                     </Text>
                   </View>
                 </View>
+              </View>
+            </Card>
+          ) : null}
+
+          {/* Already-registered warning card */}
+          {existing ? (
+            <Card className="border-amber-500/40 bg-amber-500/5">
+              <View className="flex-row items-center gap-2">
+                <View className="h-6 w-6 rounded-full bg-amber-500 items-center justify-center">
+                  <Text className="text-xs font-bold text-background">!</Text>
+                </View>
+                <Text className="text-base font-semibold text-textPrimary">
+                  Already Registered
+                </Text>
+              </View>
+
+              <View className="mt-4 gap-3">
+                <Field label="Merchant Name" value={existing.merchantName} />
+                <Field
+                  label="Fingerprint"
+                  value={`${existing.hash.slice(0, 12)}...`}
+                  mono
+                />
+                <Field
+                  label="Existing registration"
+                  value={new Date(existing.createdAt).toLocaleString()}
+                />
               </View>
             </Card>
           ) : null}
